@@ -20,6 +20,7 @@ const SORTS: { value: Sort; label: string }[] = [
  * so adding a keyword in the admin is enough to put a candle under a chip.
  */
 const FILTERS: { label: string; match: string[] }[] = [
+  { label: "Christmas", match: ["christmas", "secret santa"] },
   { label: "Urli & brass", match: ["urli", "brass"] },
   { label: "Mini hampers", match: ["mini hamper"] },
   { label: "Wax sachets", match: ["sachet"] },
@@ -29,6 +30,7 @@ const FILTERS: { label: string; match: string[] }[] = [
   { label: "Gift boxes", match: ["gift box", "set", "return gift"] },
   { label: "Pooja", match: ["pooja", "temple", "auspicious", "traditional"] },
   { label: "Wedding", match: ["wedding", "event", "decor"] },
+  { label: "Birthday", match: ["birthday", "baby shower"] },
   { label: "Corporate", match: ["corporate", "hamper", "housewarming"] },
   { label: "Novelty", match: ["novelty", "dessert", "mithai", "poker", "cards"] },
 ];
@@ -110,7 +112,7 @@ export function ProductBrowser({ products }: { products: Product[] }) {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="lotus, diwali, mogra…"
+              placeholder="lotus, christmas, wedding…"
               className="w-full rounded-full border border-line bg-surface py-2.5 pr-4 pl-10 text-[0.875rem] text-ink placeholder:text-ink-faint focus:border-ink/40 focus:outline-none sm:w-60"
             />
           </label>

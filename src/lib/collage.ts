@@ -10,7 +10,13 @@ import type { Collection, Product } from "./types";
  */
 export function collageImages(collection: Collection, products: Product[], count = 3): string[] {
   const own = products.filter((p) => inCollection(p, collection.slug));
-  const ordered = [...own.filter((p) => p.inStock), ...own.filter((p) => !p.inStock)];
+  // In stock first; within that, candles whose home is this collection before
+  // the ones visiting from another — so the Christmas tile leads with
+  // Christmas candles once they exist, not with a sachet that also suits.
+  const home = (p: Product) => (p.collectionSlug === collection.slug ? 0 : 1);
+  const ordered = [...own.filter((p) => p.inStock), ...own.filter((p) => !p.inStock)].sort(
+    (a, b) => Number(!a.inStock) - Number(!b.inStock) || home(a) - home(b),
+  );
 
   // A collection of one candle leads with that candle's second photograph —
   // the first is already its card and its cover; the big tile should show

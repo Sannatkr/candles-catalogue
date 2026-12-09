@@ -3,6 +3,7 @@
 import { CUSTOMISE_FROM, type BookingResult } from "@/lib/booking-config";
 import { getProducts, getSettings } from "@/lib/data";
 import { isValidInstagramHandle } from "@/lib/format";
+import { classifySource, cleanAttribution, type Attribution } from "@/lib/order-source";
 import { maxQtyOf, minQtyOf, unitPriceAt } from "@/lib/pricing";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getPublicSupabase } from "@/lib/supabase/server";
@@ -63,6 +64,8 @@ export type BulkEnquiryInput = {
   pincode: string;
   state: string | null;
   note: string | null;
+  /** How the visitor arrived (UTM / fbclid / referrer); see attribution.tsx. */
+  attribution?: Attribution | null;
 };
 
 /**
@@ -171,7 +174,25 @@ export async function placeBulkEnquiry(input: BulkEnquiryInput): Promise<Booking
     note: input.note?.trim().slice(0, 500) || null,
   };
 
-  const { error } = await getPublicSupabase().from("bookings").insert(row);
+  // Where the buyer came from, so an ad or a reel can be credited with the
+  // enquiry and not only with website sales. `arrived_via` rather than
+  // `source`: bookings.source already means website-or-manual.
+  const arrived = cleanAttribution(input.attribution);
+  const sourceColumns = {
+    arrived_via: classifySource(arrived),
+    utm_source: arrived?.utmSource ?? null,
+    utm_medium: arrived?.utmMedium ?? null,
+    utm_campaign: arrived?.utmCampaign ?? null,
+    fbclid: arrived?.fbclid ?? null,
+    referrer: arrived?.referrer ?? null,
+    landing_path: arrived?.landingPath ?? null,
+  };
+
+  const bookings = getPublicSupabase().from("bookings");
+  let { error } = await bookings.insert({ ...row, ...sourceColumns });
+  // PGRST204: the columns are not there yet (migration 036 not run). An
+  // enquiry must never be lost over bookkeeping, so save it without them.
+  if (error?.code === "PGRST204") ({ error } = await bookings.insert(row));
   if (error) return { ok: false, message: "Could not save that. Please try once more." };
 
   return { ok: true, message: "", reference: id.slice(0, 8).toUpperCase() };

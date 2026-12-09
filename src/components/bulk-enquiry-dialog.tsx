@@ -18,6 +18,7 @@ import {
 import { FragrancePicker } from "@/components/fragrance-picker";
 import { InstagramIcon } from "@/components/instagram-icon";
 import { track } from "@/lib/analytics";
+import { getAttribution } from "@/lib/attribution";
 import { CUSTOMISE_FROM } from "@/lib/booking-config";
 import { bulkCatalogue, placeBulkEnquiry, type BulkChoice } from "@/lib/bulk";
 import {
@@ -268,6 +269,7 @@ export function BulkEnquiryDialog({
       pincode,
       state: place ? `${place.district ? `${place.district}, ` : ""}${place.state}` : null,
       note: note || null,
+      attribution: getAttribution(),
     });
 
     setBusy(false);

@@ -55,6 +55,13 @@ export function fbTrack(event: string, params?: Record<string, unknown>) {
   window.fbq?.("track", event, params);
 }
 
+/** An event of our own, for counting — Meta cannot optimise ads on these. */
+function fbTrackCustom(event: string, params?: Record<string, unknown>) {
+  if (!PIXEL_ID || typeof window === "undefined") return;
+  load();
+  window.fbq?.("trackCustom", event, params);
+}
+
 /** Our PostHog event names → Meta standard events (and the currency Meta expects). */
 export function mirrorToPixel(event: string, properties?: Record<string, unknown>) {
   if (!PIXEL_ID) return;
@@ -70,8 +77,17 @@ export function mirrorToPixel(event: string, properties?: Record<string, unknown
     case "purchase":
       fbTrack("Purchase", { ...money, num_items: properties?.pieces });
       break;
+    // A Lead is a sent enquiry, not an opened form: bulk orders are most of
+    // the money, so this is the number an ad should be judged (and optimised)
+    // on. Opening the form is kept as a custom event, apart from it.
+    case "bulk_enquiry_submitted":
+      fbTrack("Lead", { ...money, num_items: properties?.qty });
+      break;
     case "bulk_quote_opened":
-      fbTrack("Lead", { content_ids: [properties?.product] });
+    case "bulk_fab_clicked":
+    case "bulk_banner_clicked":
+    case "bulk_occasion_clicked":
+      fbTrackCustom("BulkFormOpened", { from: event });
       break;
   }
 }

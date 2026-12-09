@@ -1,9 +1,11 @@
 import { BulkFab } from "@/components/bulk-fab";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { getSettings } from "@/lib/data";
+import { SeasonBar } from "@/components/season-bar";
+import { getCollection, getSettings } from "@/lib/data";
 import { ShopConfigProvider } from "@/lib/shop-config";
 import { instagramDmLink } from "@/lib/format";
+import { CHRISTMAS } from "@/lib/season";
 
 /**
  * The catalogue is edited in the admin and sometimes straight in Supabase, so
@@ -16,11 +18,16 @@ import { instagramDmLink } from "@/lib/format";
 export const revalidate = 3600;
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const settings = await getSettings();
+  const [settings, christmas] = await Promise.all([
+    getSettings(),
+    getCollection(CHRISTMAS.collectionSlug),
+  ]);
 
   return (
     <ShopConfigProvider bulkTiers={settings.bulkTiers}>
       <div className="flex min-h-dvh flex-col">
+        {/* Until the Christmas collection exists, the bar points at them all. */}
+        <SeasonBar href={christmas ? `/collections/${christmas.slug}` : "/collections"} />
         <SiteHeader
           businessName={settings.businessName}
           instagramHref={instagramDmLink(settings.instagramHandle)}
