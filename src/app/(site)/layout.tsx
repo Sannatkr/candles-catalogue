@@ -5,7 +5,8 @@ import { SeasonBar } from "@/components/season-bar";
 import { getCollection, getSettings } from "@/lib/data";
 import { ShopConfigProvider } from "@/lib/shop-config";
 import { instagramDmLink } from "@/lib/format";
-import { WINTER } from "@/lib/season";
+import { WINTER, isWinter } from "@/lib/season";
+import { WinterSnow } from "@/components/winter-snow";
 
 /**
  * The catalogue is edited in the admin and sometimes straight in Supabase, so
@@ -23,9 +24,14 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     getCollection(WINTER.collectionSlug),
   ]);
 
+  const winterOn = isWinter();
+
   return (
     <ShopConfigProvider bulkTiers={settings.bulkTiers}>
-      <div className="flex min-h-dvh flex-col">
+      {/* In winter the page cools to a frost tone and snow falls over it; the
+          tokens are swapped in globals.css under [data-season="winter"]. */}
+      <div className="flex min-h-dvh flex-col" data-season={winterOn ? "winter" : undefined}>
+        {winterOn && <WinterSnow />}
         {/* Until the winter collection exists, the bar points at them all. */}
         <SeasonBar href={winter ? `/collections/${winter.slug}` : "/collections"} />
         <SiteHeader

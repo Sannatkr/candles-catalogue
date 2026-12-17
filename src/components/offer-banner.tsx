@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { SnowDrift } from "@/components/snow-drift";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Layers } from "lucide-react";
@@ -181,6 +182,7 @@ export function OfferBanner({
           onClose={() => setEnquiry(false)}
         />
       )}
+      {winter && <SnowDrift />}
     </section>
   );
 }

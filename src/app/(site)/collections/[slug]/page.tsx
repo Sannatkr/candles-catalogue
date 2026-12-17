@@ -75,7 +75,7 @@ export default async function CollectionPage({
         products={floating}
         count={products.length}
         from={from}
-        winter={Boolean(occasion?.sections) && isWinter()}
+        winter={isWinter()}
       />
 
       {occasion && (

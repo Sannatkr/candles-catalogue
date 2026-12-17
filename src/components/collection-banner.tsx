@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { SnowDrift } from "@/components/snow-drift";
 import Link from "next/link";
 import { ArrowLeft, Flame, Layers, Package, Tag } from "lucide-react";
 import { LotusMotif } from "@/components/lotus-motif";
@@ -66,6 +67,7 @@ export function CollectionBanner({
             : "bg-[radial-gradient(80%_100%_at_92%_-10%,rgba(229,192,123,0.22)_0%,transparent_60%)]"
         }`}
       />
+      {winter && <span aria-hidden className="snowfall" />}
       {/* The rosette, turning once every couple of minutes. */}
       {/* On a phone the rosette sits up in the corner, out from behind the
           words; from `sm` up it fills the ground. */}
@@ -151,6 +153,7 @@ export function CollectionBanner({
           })}
         </div>
       </div>
+      {winter && <SnowDrift />}
     </section>
   );
 }
