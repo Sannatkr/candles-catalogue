@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { SnowDrift } from "@/components/snow-drift";
+import { WinterScene } from "@/components/winter-scene";
 import Link from "next/link";
 import { ArrowLeft, Flame, Layers, Package, Tag } from "lucide-react";
 import { LotusMotif } from "@/components/lotus-motif";
@@ -71,7 +72,9 @@ export function CollectionBanner({
       {/* The rosette, turning once every couple of minutes. */}
       {/* On a phone the rosette sits up in the corner, out from behind the
           words; from `sm` up it fills the ground. */}
-      <LotusMotif className="spin-slow pointer-events-none absolute top-[6%] left-[88%] h-[70%] -translate-x-1/2 -translate-y-1/2 text-[#e5c07b]/18 sm:top-1/2 sm:left-1/2 sm:h-[150%] lg:left-[72%]" />
+      {winter ? <WinterScene /> : (
+        <LotusMotif className="spin-slow pointer-events-none absolute top-[6%] left-[88%] h-[70%] -translate-x-1/2 -translate-y-1/2 text-[#e5c07b]/18 sm:top-1/2 sm:left-1/2 sm:h-[150%] lg:left-[72%]" />
+      )}
 
       <div className="relative mx-auto grid max-w-[1240px] items-center gap-10 px-5 pt-8 pb-14 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:pt-10 lg:pb-20">
         <div className="rise-in">

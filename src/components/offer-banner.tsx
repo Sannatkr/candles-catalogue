@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { SnowDrift } from "@/components/snow-drift";
+import { WinterScene } from "@/components/winter-scene";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Layers } from "lucide-react";
@@ -81,10 +82,17 @@ export function OfferBanner({
       />
       {winter && <span aria-hidden className="snowfall" />}
 
-      {/* The rosette, sized off the banner height so it never crops oddly, and
-          bled off the right edge the way an engraved border would be. */}
-      <LotusMotif className="spin-slow pointer-events-none absolute top-1/2 right-[-9rem] hidden h-[150%] -translate-y-1/2 text-[#e5c07b]/30 sm:right-[-6rem] sm:block lg:right-[26%]" />
-      <LotusMotif className="spin-slow pointer-events-none absolute -top-16 -right-24 h-[22rem] text-[#e5c07b]/20 sm:hidden" />
+      {/* In winter a quiet Christmas scene takes the rosette's place. */}
+      {winter ? (
+        <WinterScene />
+      ) : (
+        <>
+        {/* The rosette, sized off the banner height so it never crops oddly, and
+            bled off the right edge the way an engraved border would be. */}
+        <LotusMotif className="spin-slow pointer-events-none absolute top-1/2 right-[-9rem] hidden h-[150%] -translate-y-1/2 text-[#e5c07b]/30 sm:right-[-6rem] sm:block lg:right-[26%]" />
+        <LotusMotif className="spin-slow pointer-events-none absolute -top-16 -right-24 h-[22rem] text-[#e5c07b]/20 sm:hidden" />
+        </>
+      )}
 
       <div className="relative mx-auto flex max-w-[1240px] flex-col gap-8 px-5 py-11 sm:px-8 sm:py-14 lg:flex-row lg:items-center lg:justify-between lg:gap-14 lg:py-16">
         <div className="min-w-0 max-w-[46rem] flex-1">
