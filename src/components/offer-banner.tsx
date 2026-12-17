@@ -48,7 +48,10 @@ export function OfferBanner({
   fragrances,
   instagramHandle,
   businessName,
+  winter = null,
 }: {
+  /** In season: where the winter collection lives (or all collections). */
+  winter?: { href: string } | null;
   showcase: Product[];
   fragrances: string[];
   instagramHandle: string;
@@ -64,10 +67,18 @@ export function OfferBanner({
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_140%_at_8%_110%,rgba(180,95,43,0.30)_0%,transparent_58%)]"
       />
+      {/* Opposite the warm rise, a light from above: gold most of the year,
+          cold blue in winter, so the candles read as the warm thing in a
+          cold room. */}
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_120%_at_88%_-10%,rgba(229,192,123,0.20)_0%,transparent_60%)]"
+        className={`pointer-events-none absolute inset-0 ${
+          winter
+            ? "bg-[radial-gradient(90%_120%_at_88%_-10%,rgba(140,175,220,0.34)_0%,transparent_64%)]"
+            : "bg-[radial-gradient(90%_120%_at_88%_-10%,rgba(229,192,123,0.20)_0%,transparent_60%)]"
+        }`}
       />
+      {winter && <span aria-hidden className="snowfall" />}
 
       {/* The rosette, sized off the banner height so it never crops oddly, and
           bled off the right edge the way an engraved border would be. */}
@@ -107,10 +118,10 @@ export function OfferBanner({
             </button>
 
             <Link
-              href="/collections"
+              href={winter?.href ?? "/collections"}
               className="rounded-full border border-canvas/25 px-6 py-3.5 text-[0.9rem] text-canvas/80 transition-colors hover:border-canvas/60 hover:text-canvas"
             >
-              Collections
+              {winter ? "Winter gifts" : "Collections"}
             </Link>
           </div>
         </div>

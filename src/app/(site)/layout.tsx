@@ -5,7 +5,7 @@ import { SeasonBar } from "@/components/season-bar";
 import { getCollection, getSettings } from "@/lib/data";
 import { ShopConfigProvider } from "@/lib/shop-config";
 import { instagramDmLink } from "@/lib/format";
-import { CHRISTMAS } from "@/lib/season";
+import { WINTER } from "@/lib/season";
 
 /**
  * The catalogue is edited in the admin and sometimes straight in Supabase, so
@@ -18,16 +18,16 @@ import { CHRISTMAS } from "@/lib/season";
 export const revalidate = 3600;
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [settings, christmas] = await Promise.all([
+  const [settings, winter] = await Promise.all([
     getSettings(),
-    getCollection(CHRISTMAS.collectionSlug),
+    getCollection(WINTER.collectionSlug),
   ]);
 
   return (
     <ShopConfigProvider bulkTiers={settings.bulkTiers}>
       <div className="flex min-h-dvh flex-col">
-        {/* Until the Christmas collection exists, the bar points at them all. */}
-        <SeasonBar href={christmas ? `/collections/${christmas.slug}` : "/collections"} />
+        {/* Until the winter collection exists, the bar points at them all. */}
+        <SeasonBar href={winter ? `/collections/${winter.slug}` : "/collections"} />
         <SiteHeader
           businessName={settings.businessName}
           instagramHref={instagramDmLink(settings.instagramHandle)}

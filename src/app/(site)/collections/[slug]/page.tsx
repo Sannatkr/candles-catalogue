@@ -3,9 +3,11 @@ import { CollectionBanner } from "@/components/collection-banner";
 import { OccasionBulkStrip } from "@/components/occasion-bulk-strip";
 import { ProductCard } from "@/components/product-card";
 import { Reveal } from "@/components/reveal";
+import { SeasonSections } from "@/components/season-sections";
 import { showcaseProducts } from "@/lib/collage";
 import { getCollection, getCollections, getProducts, getSettings, inCollection } from "@/lib/data";
 import { OCCASIONS, groupByBand } from "@/lib/occasions";
+import { isWinter } from "@/lib/season";
 import type { Product } from "@/lib/types";
 
 export async function generateStaticParams() {
@@ -68,7 +70,13 @@ export default async function CollectionPage({
 
   return (
     <>
-      <CollectionBanner collection={collection} products={floating} count={products.length} from={from} />
+      <CollectionBanner
+        collection={collection}
+        products={floating}
+        count={products.length}
+        from={from}
+        winter={Boolean(occasion?.sections) && isWinter()}
+      />
 
       {occasion && (
         <OccasionBulkStrip
@@ -83,6 +91,8 @@ export default async function CollectionPage({
       <section className="mx-auto max-w-[1240px] px-5 pt-14 sm:px-8">
         {products.length === 0 ? (
           <p className="mt-8 text-ink-soft">Nothing published in this collection yet.</p>
+        ) : occasion?.sections ? (
+          <SeasonSections products={products} occasion={occasion} />
         ) : groups && groups.length > 1 ? (
           <>
             {/* Secret Santa starts from a budget, so the page does too. */}

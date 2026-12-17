@@ -1,8 +1,9 @@
 /**
- * Collections built for an occasion rather than a kind of candle: Christmas &
- * Secret Santa, wedding return gifts, wedding décor, birthdays.
+ * Collections built for an occasion rather than a kind of candle: winter
+ * gifts (Christmas, New Year, Lohri), wedding return gifts, wedding décor,
+ * birthdays.
  *
- * They hold no candles of their own (bar the Christmas pieces). The products
+ * They hold few candles of their own (bar the seasonal pieces). The products
  * join them through `also_in`, so the same peacock urli can sit in Festive
  * Candles and in Wedding Décor without being entered twice. What this file adds
  * is how their pages read: budget groups for Secret Santa, and a "Chat for
@@ -12,9 +13,24 @@
 
 export type PriceBand = { label: string; max: number };
 
+/**
+ * A tab on a season page. A candle sits under it when its name or keywords
+ * contain one of `match`, so tagging a new Lohri candle "lohri" in the admin
+ * is all it takes to fill the Lohri tab.
+ */
+export type OccasionSection = {
+  key: string;
+  label: string;
+  match: string[];
+  /** What an empty tab says, so it reads as "coming", not "broken". */
+  empty: string;
+};
+
 export type Occasion = {
   /** Group the page by these budgets, cheapest first. */
   bands?: PriceBand[];
+  /** Tabs across the top of the page, after "All". */
+  sections?: OccasionSection[];
   /** The bulk strip: one question, one line under it. */
   bulkTitle: string;
   bulkBody: string;
@@ -30,11 +46,31 @@ const SECRET_SANTA_BANDS: PriceBand[] = [
 ];
 
 export const OCCASIONS: Record<string, Occasion> = {
-  christmas: {
+  "winter-gifts": {
     bands: SECRET_SANTA_BANDS,
-    bulkTitle: "Secret Santa for the whole office?",
+    sections: [
+      {
+        key: "christmas",
+        label: "Christmas & Secret Santa",
+        match: ["christmas", "secret santa"],
+        empty: "Christmas pieces are being added.",
+      },
+      {
+        key: "new-year",
+        label: "New Year",
+        match: ["new year"],
+        empty: "New Year pieces are being added.",
+      },
+      {
+        key: "lohri",
+        label: "Lohri & Sankranti",
+        match: ["lohri", "sankranti"],
+        empty: "Lohri and Sankranti candles are on their way. DM “LOHRI” on Instagram to hear the day they land.",
+      },
+    ],
+    bulkTitle: "Gifting the whole office this winter?",
     bulkBody: "Pick the gifts and the numbers, and we send a quote the same working day.",
-    dmKeyword: "SANTA",
+    dmKeyword: "GIFT",
   },
   "wedding-return-gifts": {
     bulkTitle: "50 to 500 return gifts?",
@@ -65,4 +101,13 @@ export function groupByBand<T extends { basePrice: number }>(items: T[], bands: 
     group?.items.push(item);
   }
   return groups.filter((g) => g.items.length > 0);
+}
+
+/** Does this product belong under this tab? */
+export function inSection(
+  product: { name: string; keywords: string[] },
+  section: Pick<OccasionSection, "match">,
+) {
+  const hay = [product.name, ...product.keywords].join(" ").toLowerCase();
+  return section.match.some((m) => hay.includes(m));
 }

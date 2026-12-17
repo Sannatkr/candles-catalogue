@@ -1,20 +1,35 @@
 /**
- * The Christmas delivery cut-offs, and the one line the offer bar says about
- * them. Kept as plain dates so next year is a three-line change.
+ * The winter season — Christmas, New Year, Lohri and Makar Sankranti — and the
+ * one line the bar above the header says about it on any given day.
  *
+ * Every line is written to stay true for the whole stretch it is shown in, and
+ * the dates are plain strings, so next year is a change to this object only.
  * Dates are compared in India time: the bar is read in India, and a server in
- * another time zone must not flip to "NCR only" at 5:30 in the morning.
+ * another time zone must not flip at 5:30 in the morning.
  *
- * Pages cache for up to an hour, so the bar can lag a cut-off by that much.
+ * Pages cache for up to an hour, so the bar can lag a switch by that much.
  */
 
-export const CHRISTMAS = {
-  /** Last day to order for delivery anywhere in India. */
-  panIndiaBy: "2026-12-15",
+export const WINTER = {
+  /** The theme and the bar start here… */
+  starts: "2026-12-01",
+  /** Last day to order for Christmas delivery anywhere in India. */
+  christmasPanIndiaBy: "2026-12-15",
   /** Last day to order for Christmas delivery inside Delhi NCR. */
-  ncrBy: "2026-12-22",
+  christmasNcrBy: "2026-12-22",
+  /** Christmas Day: no Christmas wording after it. */
+  christmas: "2026-12-25",
+  /**
+   * Last day to order for delivery across India before Lohri (13 Jan) — the
+   * same ten-day lead the Christmas cut-off used. Confirm with the courier.
+   */
+  lohriPanIndiaBy: "2027-01-03",
+  /** Makar Sankranti. */
+  sankranti: "2027-01-14",
+  /** …and stop here. */
+  ends: "2027-01-20",
   /** The collection the bar sends people to. */
-  collectionSlug: "christmas",
+  collectionSlug: "winter-gifts",
 };
 
 export type SeasonMessage = {
@@ -22,7 +37,6 @@ export type SeasonMessage = {
   text: string;
   /** Extra words shown from tablet width up. */
   more: string;
-  phase: "pan-india" | "ncr-only";
 };
 
 /** Today in India as YYYY-MM-DD. */
@@ -31,22 +45,43 @@ export function indiaToday(now = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(now);
 }
 
-/** The bar's message for today, or null once Christmas orders are over. */
-export function christmasMessage(now = new Date()): SeasonMessage | null {
+/** Is the winter look on today? */
+export function isWinter(now = new Date()) {
   const today = indiaToday(now);
-  if (today <= CHRISTMAS.panIndiaBy) {
+  return today >= WINTER.starts && today <= WINTER.ends;
+}
+
+/** The bar's line for today, or null outside the season. */
+export function winterMessage(now = new Date()): SeasonMessage | null {
+  const today = indiaToday(now);
+  if (today < WINTER.starts || today > WINTER.ends) return null;
+
+  if (today <= WINTER.christmasPanIndiaBy) {
     return {
-      phase: "pan-india",
       text: "Christmas gifts: order by 15 Dec",
       more: "for delivery anywhere in India.",
     };
   }
-  if (today <= CHRISTMAS.ncrBy) {
+  if (today <= WINTER.christmasNcrBy) {
     return {
-      phase: "ncr-only",
-      text: "Christmas delivery: Delhi NCR only, order by 22 Dec",
-      more: "— the rest of India ships after Christmas.",
+      text: "Christmas delivery in Delhi NCR until 22 Dec",
+      more: "New Year and Lohri gifts ship across India.",
     };
   }
-  return null;
+  if (today <= WINTER.lohriPanIndiaBy) {
+    return {
+      text: "New Year and Lohri gifts, shipping across India",
+      more: "Order by 3 Jan to have them in time for Lohri.",
+    };
+  }
+  if (today <= WINTER.sankranti) {
+    return {
+      text: "Lohri and Sankranti gifts",
+      more: "Handmade soy candles, delivered across India.",
+    };
+  }
+  return {
+    text: "Winter gifts, handmade in soy wax",
+    more: "Delivered across India.",
+  };
 }

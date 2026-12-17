@@ -21,8 +21,11 @@ export function CollectionBanner({
   products,
   count,
   from,
+  winter = false,
 }: {
   collection: Collection;
+  /** The season page: a cold light from above in place of the gold wash. */
+  winter?: boolean;
   /** Up to five pieces to float, dearest first. */
   products: Product[];
   count: number;
@@ -57,7 +60,11 @@ export function CollectionBanner({
       />
       <span
         aria-hidden
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(80%_100%_at_92%_-10%,rgba(229,192,123,0.22)_0%,transparent_60%)]"
+        className={`pointer-events-none absolute inset-0 ${
+          winter
+            ? "bg-[radial-gradient(85%_110%_at_92%_-10%,rgba(140,175,220,0.34)_0%,transparent_64%)]"
+            : "bg-[radial-gradient(80%_100%_at_92%_-10%,rgba(229,192,123,0.22)_0%,transparent_60%)]"
+        }`}
       />
       {/* The rosette, turning once every couple of minutes. */}
       {/* On a phone the rosette sits up in the corner, out from behind the

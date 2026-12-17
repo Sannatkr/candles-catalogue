@@ -1,14 +1,17 @@
--- 036 — Christmas & Secret Santa, wedding and birthday collections; the home
--- tile order; Diwali wording taken off the collection tiles; and the source of
--- each bulk enquiry (2026-12-09).
+-- 036 — Winter Gifts (Christmas & Secret Santa, New Year, Lohri & Sankranti),
+-- wedding and birthday collections; the home tile order; Diwali wording taken
+-- off the collection tiles; and the source of each bulk enquiry
+-- (2026-12-09, widened from Christmas to winter on 2026-12-17).
 --
 -- Nothing is deleted, no price changes. Candles join the new collections
 -- through `also_in` (they stay in their own collection too), so every new
 -- collection is built from candles that are already in stock.
 --
--- The Christmas candles themselves are NOT in this file: their prices, sizes
--- and photos are not known yet. Until they are added, the Christmas page shows
--- Secret Santa gifts from the existing range, grouped by budget.
+-- The Christmas and Lohri candles themselves are NOT in this file: their
+-- prices, sizes and photos are not known yet. Until they are added, Winter
+-- Gifts shows gifts from the existing range, grouped by budget. The page's
+-- tabs fill by keyword: tag a candle "christmas", "new year" or "lohri" (in the
+-- admin, Keywords) and it appears under that tab.
 --
 -- Safe to run twice. Run in Supabase → SQL Editor. Pages cache up to 1 h; the
 -- deploy that ships the matching code clears it.
@@ -19,10 +22,10 @@ begin;
 
 insert into public.collections (slug, name, tagline, description, cover_image, sort_order)
 values
-  ('christmas',
-   'Christmas & Secret Santa',
-   'Gifts by budget: ₹299, ₹499, ₹999',
-   'Christmas candles and Secret Santa gifts, sorted by budget. Every piece is 100% soy wax. Order by 15 December for delivery anywhere in India; after that we deliver in Delhi NCR until 22 December.',
+  ('winter-gifts',
+   'Winter Gifts',
+   'Christmas, New Year and Lohri',
+   'Gifts for the cold months: Christmas and Secret Santa, New Year, and Lohri and Sankranti, sorted by budget. Every piece is 100% soy wax and poured by hand in Greater Noida.',
    '/products/red-hibiscus-sparkle-mini-hamper/red-hibiscus-sparkle-mini-hamper-1.webp',
    1),
   ('wedding-return-gifts',
@@ -50,7 +53,7 @@ on conflict (slug) do update set
   cover_image = excluded.cover_image,
   sort_order  = excluded.sort_order;
 
--- 2. Home tile order: Christmas first, the sold-out Mithai last ----------------
+-- 2. Home tile order: Winter Gifts first, the sold-out Mithai last ----------------
 
 update public.collections set sort_order = 2 where slug = 'mini-hampers';
 update public.collections set sort_order = 6 where slug = 'festive-candles';
@@ -61,9 +64,10 @@ update public.collections set sort_order = 9 where slug = 'mithai-candles';
 -- 3. Put existing candles into the new collections (and add search words) -----
 -- array(select distinct …) keeps it safe to run twice.
 
--- Christmas & Secret Santa: neutral gifts, red-and-gold where possible.
+-- Winter Gifts, Christmas & Secret Santa tab: neutral gifts, red-and-gold
+-- where possible.
 update public.products set
-  also_in  = array(select distinct x from unnest(coalesce(also_in, '{}') || '{christmas}'::text[]) x),
+  also_in  = array(select distinct x from unnest(coalesce(also_in, '{}') || '{winter-gifts}'::text[]) x),
   keywords = array(select distinct x from unnest(coalesce(keywords, '{}') || '{christmas gift,secret santa}'::text[]) x)
 where slug in (
   'hibiscus-wax-sachet', 'sunflower-wax-sachet', 'floral-tealight-box', 'poker-tealight-box',
@@ -73,6 +77,20 @@ where slug in (
   'mandala-duo-gift-box', 'hibiscus-urli-candle',                   -- up to ₹499
   'poker-urli-candle', 'brass-tin-candle', 'seashell-jar-candle'    -- up to ₹999
 );
+
+-- Winter Gifts, New Year tab: card-night pieces and desk gifts. Several are
+-- in the Christmas tab too; a candle can sit under more than one.
+update public.products set
+  also_in  = array(select distinct x from unnest(coalesce(also_in, '{}') || '{winter-gifts}'::text[]) x),
+  keywords = array(select distinct x from unnest(coalesce(keywords, '{}') || '{new year,new year gift}'::text[]) x)
+where slug in (
+  'teen-patti-cards-mini-hamper', 'poker-tealight-box', 'poker-urli-candle',
+  'brass-tin-candle', 'seashell-jar-candle', 'mandala-duo-gift-box', 'coffee-wax-sachet',
+  'orange-wax-sachet'
+);
+
+-- (Lohri & Sankranti tab: empty until the Lohri candles are added with the
+-- keyword "lohri". The page says they are on their way.)
 
 -- Wedding return gifts: small, light, ₹95–₹299 a piece.
 update public.products set
@@ -146,7 +164,7 @@ alter table public.bookings
 commit;
 
 -- CHECK — run after. Expect 9 collections in this order:
--- christmas 16 · mini-hampers 16 · wedding-return-gifts 20 · wedding-decor 18 ·
+-- winter-gifts 16 · mini-hampers 16 · wedding-return-gifts 20 · wedding-decor 18 ·
 -- birthday 15 · festive-candles 54 · wax-sachets 7 · ocean-theme 1 · mithai-candles 10
 -- (counts include sold-out candles). The second check should say 7.
 select c.sort_order, c.slug, c.name,
@@ -159,3 +177,10 @@ select count(*) as bookings_source_columns_added
 from information_schema.columns
 where table_schema = 'public' and table_name = 'bookings'
   and column_name in ('arrived_via','utm_source','utm_medium','utm_campaign','fbclid','referrer','landing_path');
+
+-- Winter tabs: expect christmas 16, new_year 8, lohri 0.
+select
+  count(*) filter (where 'secret santa' = any(keywords)) as christmas,
+  count(*) filter (where 'new year' = any(keywords))     as new_year,
+  count(*) filter (where 'lohri' = any(keywords))        as lohri
+from public.products where 'winter-gifts' = any(also_in);

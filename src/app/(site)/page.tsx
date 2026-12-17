@@ -8,6 +8,7 @@ import { ProductCard } from "@/components/product-card";
 import { Reveal } from "@/components/reveal";
 import { OfferBanner } from "@/components/offer-banner";
 import { collageImages, onePerCollection } from "@/lib/collage";
+import { WINTER, isWinter } from "@/lib/season";
 import {
   getCollections,
   getFeaturedProducts,
@@ -93,6 +94,15 @@ export default async function HomePage() {
         fragrances={settings.fragrances}
         instagramHandle={settings.instagramHandle}
         businessName={settings.businessName}
+        winter={
+          isWinter()
+            ? {
+                href: collections.some((c) => c.slug === WINTER.collectionSlug)
+                  ? `/collections/${WINTER.collectionSlug}`
+                  : "/collections",
+              }
+            : null
+        }
       />
 
       {/* Collections, straight under the offer. Someone who has just read

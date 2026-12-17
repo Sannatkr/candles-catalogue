@@ -16,6 +16,13 @@ const nextConfig: NextConfig = {
   // carries the old address over to the new one.
   async redirects() {
     return [
+      // The Christmas collection grew into a winter one (Christmas, New Year,
+      // Lohri). Not permanent: a Christmas page may come back next year.
+      {
+        source: "/collections/christmas",
+        destination: "/collections/winter-gifts#christmas",
+        permanent: false,
+      },
       {
         source: "/products/green-lotus-urli-candle",
         destination: "/products/green-pond-urli-candle",
