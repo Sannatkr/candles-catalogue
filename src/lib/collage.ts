@@ -44,7 +44,11 @@ export function collageImages(collection: Collection, products: Product[], count
 export function showcaseProducts(collection: Collection, products: Product[], count = 5): Product[] {
   const own = products.filter((p) => inCollection(p, collection.slug) && p.images[0]);
   const seen = new Set<string>();
-  return [...own.filter((p) => p.inStock), ...own.filter((p) => !p.inStock)]
+  // In stock first, and the collection's own candles before visitors, so the
+  // Winter Gifts banner shows the Christmas candles, not a sachet that also fits.
+  const home = (p: Product) => (p.collectionSlug === collection.slug ? 0 : 1);
+  return [...own]
+    .sort((a, b) => Number(!a.inStock) - Number(!b.inStock) || home(a) - home(b))
     .filter((p) => (seen.has(p.images[0]) ? false : (seen.add(p.images[0]), true)))
     .slice(0, count);
 }
